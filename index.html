@@ -106,7 +106,10 @@
         <span class="chip" style="--c:var(--a4)">REACT</span>
         <span class="chip" style="--c:var(--a5)">THREE.JS</span>
         <span class="chip" style="--c:var(--a3)">GLSL</span>
-        <span class="chip" style="--c:var(--a1)">NODE.JS</span>
+        <span class="chip" style="--c:var(--a4)">ESP32</span>
+        <span class="chip" style="--c:var(--a2)">STM32</span>
+        <span class="chip" style="--c:var(--a1)">AVR</span>
+        <span class="chip" style="--c:var(--a2)">NODE.JS</span>
         <span class="chip" style="--c:var(--a2)">POSTGRES</span>
       </div>
     </div>
@@ -115,6 +118,65 @@
       <div class="fact" data-reveal style="--c:var(--a2)"><span class="fact-ico">🔧</span><div><b>С паяльником и кодом</b><p>с детства: одна плавка — другой коммит</p></div></div>
       <div class="fact" data-reveal style="--c:var(--a3)"><span class="fact-ico">📐</span><div><b>Чертежи и 3D</b><p>от миллиметровки до виртуальной сборки</p></div></div>
       <div class="fact" data-reveal style="--c:var(--a4)"><span class="fact-ico">🎓</span><div><b>Учусь и строю</b><p>универ — в голове, проекты — в проде</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ИСТОРИЯ — горизонтальные слайды -->
+<section class="story-sec" id="story">
+  <div class="story-sticky">
+    <div class="rail-head"><span class="sec-tag mono">история — листай вниз, едь вбок →</span></div>
+    <div class="rail" id="storyRail">
+
+      <article class="slide" data-slide="0" style="--c:var(--a1)">
+        <span class="slide-num">01</span>
+        <h3 class="slide-title">НАЧАЛО</h3>
+        <p class="slide-text">Первая память — не картинка, а мигающий курсор. Консоль, «hello world» и ощущение, что мир — это набор правил, которые можно переписать.</p>
+        <p class="type-line mono" id="typeLine">&nbsp;</p>
+      </article>
+
+      <article class="slide" data-slide="1" style="--c:var(--a2)">
+        <span class="slide-num">02</span>
+        <h3 class="slide-title">ИНЖЕНЕРИЯ</h3>
+        <p class="slide-text">Чертежи, эскизы, трёхмерные сборки. Крути куб — на каждой грани половина моей жизни.</p>
+        <div class="cube-zone" id="cubeZone"><div class="cube" id="cube">
+          <span class="face f1">2D</span><span class="face f2">3D</span><span class="face f3">PCB</span>
+          <span class="face f4">CAD</span><span class="face f5">★</span><span class="face f6">✳</span>
+        </div></div>
+      </article>
+
+      <article class="slide" data-slide="2" style="--c:var(--a3)">
+        <span class="slide-num">03</span>
+        <h3 class="slide-title">ЖЕЛЕЗО</h3>
+        <p class="slide-text">Микроконтроллеры — мои домашние животные. Нажми на чип — он проснётся.</p>
+        <div class="mcu-board" id="mcuBoard">
+          <button class="mcu" data-fact="ESP32: Wi-Fi и Bluetooth из коробки, loves Python." data-hover>ESP32</button>
+          <button class="mcu" data-fact="AVR: аскет среди нас. 8 бит, зато знает каждый свой такт." data-hover>AVR</button>
+          <button class="mcu" data-fact="STM32: ARM-монстр. Для тех, кто уже вырос из AVR." data-hover>STM32</button>
+          <span class="led" id="mcuLed"></span>
+        </div>
+        <p class="mcu-fact mono" id="mcuFact">— диод спит —</p>
+      </article>
+
+      <article class="slide" data-slide="3" style="--c:var(--a4)">
+        <span class="slide-num">04</span>
+        <h3 class="slide-title">ЯЗЫКИ</h3>
+        <p class="slide-text">Переключай — и смотри, как я «печатаю».</p>
+        <div class="code-tabs" id="codeTabs">
+          <button class="ctab on" data-lang="py" data-hover>PY</button>
+          <button class="ctab" data-lang="cpp" data-hover>C++</button>
+          <button class="ctab" data-lang="web" data-hover>WEB</button>
+        </div>
+        <pre class="code-demo mono" id="codeDemo"></pre>
+      </article>
+
+      <article class="slide slide-end" data-slide="4" style="--c:var(--a5)">
+        <span class="slide-num">05</span>
+        <h3 class="slide-title">И ДАЛЬШЕ</h3>
+        <p class="slide-text">Учусь. Строю. Не останавливаюсь. Следующая глава — твоим проектом?</p>
+        <a class="slide-cta mono" href="https://t.me/kayangel" target="_blank" rel="noopener" id="slideCta" data-hover>→ t.me/kayangel</a>
+      </article>
+
     </div>
   </div>
 </section>

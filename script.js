@@ -18,7 +18,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
   const VS = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
   const FS = `
 precision highp float;
-uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform vec3 uRip[5];uniform float uDay;
+uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform vec3 uRip[5];uniform float uDay;uniform float uScroll;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -35,8 +35,12 @@ void main(){
   vec2 q=vec2(fbm(p+t),fbm(p-t+5.2));
   vec2 r=vec2(fbm(p+q*1.8+vec2(1.7,9.2)+t*.6),fbm(p+q*1.8+vec2(8.3,2.8)-t*.4));
   float f=fbm(p+r*1.6);
-  // палитра: ночь (тёмная) <-> день (кремовая)
-  vec3 col=mix(vec3(.949,.937,.902),vec3(.055,.055,.08),uDay);
+  // палитра: ночь <-> день, и оттенок базы плывёт вдоль скролла
+  vec3 nA=vec3(.055,.055,.08), nB=vec3(.10,.05,.11), nC=vec3(.03,.09,.09);
+  vec3 dA=vec3(.949,.937,.902), dB=vec3(.93,.90,.96), dC=vec3(.88,.94,.92);
+  vec3 baseN=mix(mix(nA,nB,smoothstep(.2,.55,uScroll)),nC,smoothstep(.6,.9,uScroll));
+  vec3 baseD=mix(mix(dA,dB,smoothstep(.2,.55,uScroll)),dC,smoothstep(.6,.9,uScroll));
+  vec3 col=mix(baseD,baseN,uDay);
   vec3 c1=mix(vec3(1.,.30,.0),vec3(0.,.70,1.),uDay);
   vec3 c2=mix(vec3(.13,.2,1.),vec3(1.,.80,0.),uDay);
   vec3 c3=mix(vec3(1.,.18,.7),vec3(1.,.22,.69),uDay);
@@ -91,11 +95,12 @@ void main(){
     time: gl.getUniformLocation(prog, 'uTime'),
     mouse: gl.getUniformLocation(prog, 'uMouse'),
     rip: gl.getUniformLocation(prog, 'uRip[0]'),
-    day: gl.getUniformLocation(prog, 'uDay')
+    day: gl.getUniformLocation(prog, 'uDay'),
+    scroll: gl.getUniformLocation(prog, 'uScroll')
   };
-  // ночь по умолчанию; G-пасхалка плавно переключает в день
-  let dayTarget = 0, dayCur = 0;
-  addEventListener('theme', e => { dayTarget = e.detail.day ? 1 : 0; });
+  // ночь по умолчанию; G-пасхалка плавно переключает в день (uDay: 1 — ночь)
+  let dayTarget = 1, dayCur = 1;
+  addEventListener('theme', e => { dayTarget = e.detail.day ? 0 : 1; });
 
   const DPR = Math.min(devicePixelRatio || 1, 1.75);
   const resize = () => {
@@ -135,6 +140,8 @@ void main(){
     gl.uniform3fv(U.rip, rips);
     dayCur = lerp(dayCur, dayTarget, reduced ? 1 : .05);
     gl.uniform1f(U.day, dayCur);
+    const h = document.documentElement.scrollHeight - innerHeight;
+    gl.uniform1f(U.scroll, h > 0 ? clamp(scrollY / h, 0, 1) : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!reduced) requestAnimationFrame(draw);
   })();
@@ -201,23 +208,25 @@ $$('[data-reveal]').forEach(el => io.observe(el));
   update();
 })();
 
-/* ══════════ 6. ГОРИЗОНТАЛЬНЫЙ РЕЛЬС ══════════ */
+/* ══════════ 6. ГОРИЗОНТАЛЬНЫЕ РЕЛЬСЫ (проекты + история) ══════════ */
 (() => {
-  const sec = $('.rail-sec'), rail = $('#rail');
-  let maxX = 0;
-  const measure = () => {
-    maxX = rail.scrollWidth - innerWidth + parseFloat(getComputedStyle(rail).paddingLeft) * 2;
-  };
+  const rails = $$('.rail-sec').map(sec => ({
+    sec, rail: $('.rail', sec), maxX: 0
+  }));
+  const measure = () => rails.forEach(o => {
+    o.maxX = o.rail.scrollWidth - innerWidth + parseFloat(getComputedStyle(o.rail).paddingLeft) * 2;
+  });
   measure(); addEventListener('resize', measure);
   let ticking = false;
   const update = () => {
     ticking = false;
-    const r = sec.getBoundingClientRect();
-    const total = sec.offsetHeight - innerHeight;
-    if (r.top > innerHeight || r.bottom < 0) return;
-    const p = clamp(-r.top / total, 0, 1);
-    // лёгкое инерционное смещение
-    rail.style.transform = `translateX(${-p * maxX}px)`;
+    for (const o of rails) {
+      const r = o.sec.getBoundingClientRect();
+      if (r.top > innerHeight || r.bottom < 0) continue;
+      const total = o.sec.offsetHeight - innerHeight;
+      const p = clamp(-r.top / total, 0, 1);
+      o.rail.style.transform = `translateX(${-p * o.maxX}px)`;
+    }
   };
   addEventListener('scroll', () => {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
@@ -271,6 +280,103 @@ addEventListener('keydown', e => {
     dispatchEvent(evt);
   }
 });
+
+/* ══════════ 11. ИНТЕРАКТИВ СЛАЙДОВ ИСТОРИИ ══════════ */
+(() => {
+  /* 11a. автотипер в слайде «Начало» */
+  const typeEl = $('#typeLine');
+  const phrases = ['> hello, world', '> gpio.toggle(LED)', '> #include <мечты.h>', '> while(alive){ learn(); }'];
+  let pi = 0, ci = 0, del = false, typingOn = false;
+  const typeTick = () => {
+    const word = phrases[pi];
+    if (!del) {
+      ci++; typeEl.textContent = word.slice(0, ci) + '▌';
+      if (ci === word.length) { del = true; setTimeout(typeTick, 1600); return; }
+    } else {
+      ci--; typeEl.textContent = word.slice(0, ci) + '▌';
+      if (ci === 0) { del = false; pi = (pi + 1) % phrases.length; }
+    }
+    setTimeout(typeTick, del ? 30 : 70);
+  };
+  const slide0 = $('[data-slide="0"]');
+  if (slide0) {
+    new IntersectionObserver((es, obs) => {
+      if (es[0].isIntersecting && !typingOn) { typingOn = true; typeTick(); obs.disconnect(); }
+    }, { threshold: .4 }).observe(slide0);
+  }
+
+  /* 11b. куб: авто-вращение + перетаскивание */
+  const cube = $('#cube'), zone = $('#cubeZone');
+  if (cube) {
+    let rx = -14, ry = 24, drag = false, lx = 0, ly = 0;
+    zone.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; zone.setPointerCapture(e.pointerId); });
+    zone.addEventListener('pointermove', e => {
+      if (!drag) return;
+      ry += (e.clientX - lx) * .5; rx -= (e.clientY - ly) * .5;
+      lx = e.clientX; ly = e.clientY;
+    });
+    zone.addEventListener('pointerup', () => drag = false);
+    (function spin() {
+      if (!drag && !reduced) ry += .25;
+      cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      requestAnimationFrame(spin);
+    })();
+  }
+
+  /* 11c. плата микроконтроллеров */
+  const led = $('#mcuLed'), fact = $('#mcuFact');
+  $$('.mcu').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const was = btn.classList.contains('on');
+      $$('.mcu').forEach(b => b.classList.remove('on'));
+      if (was) { led.classList.remove('on'); fact.textContent = '— диод спит —'; return; }
+      btn.classList.add('on');
+      led.classList.add('on');
+      fact.textContent = btn.dataset.fact;
+    });
+  });
+
+  /* 11d. вкладки кода с печатью */
+  const demo = $('#codeDemo');
+  const snippets = {
+    py: 'def portfolio(owner):\n    while owner.alive:\n        owner.build(new_idea)\n        owner.learn(next_skill)\n    return "всё ещё в проде"',
+    cpp: '#include <iron.h>\n\nint main() {\n    auto board = new Mcu<STM32>();\n    board->pin(D13).blink(500);\n    return 0; // и не закончить\n}',
+    web: 'gl_FragColor = vec4(\n  mix(night, day, uDay),\n  1.0\n); // 60 fps, без библиотек'
+  };
+  let codeTimer = null;
+  const typeCode = src => {
+    clearInterval(codeTimer);
+    let i = 0; demo.textContent = '';
+    if (reduced) { demo.textContent = src; return; }
+    codeTimer = setInterval(() => {
+      i += 2; demo.textContent = src.slice(0, i) + (i < src.length ? '▌' : '');
+      if (i >= src.length) clearInterval(codeTimer);
+    }, 28);
+  };
+  $$('.ctab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      $$('.ctab').forEach(t => t.classList.remove('on'));
+      tab.classList.add('on');
+      typeCode(snippets[tab.dataset.lang]);
+    });
+  });
+  const slide3 = $('[data-slide="3"]');
+  if (slide3) {
+    new IntersectionObserver((es, obs) => {
+      if (es[0].isIntersecting) { typeCode(snippets.py); obs.disconnect(); }
+    }, { threshold: .4 }).observe(slide3);
+  }
+
+  /* 11e. магнитная кнопка в финале */
+  const cta = $('#slideCta');
+  if (cta && !touch && !reduced) {
+    cta.addEventListener('pointermove', e => {
+      const r = cta.getBoundingClientRect();
+      cta.style.translate = `${(e.clientX - r.left - r.width / 2) * .25}px ${(e.clientY - r.top - r.height / 2) * .25}px`;
+    });
+    cta.addEventListener('pointerleave', () => cta.style.translate = '');
+  }
+})();
 
 /* ══════════ 10. МИКРО-ИНТЕРАКТИВ: параллакс, скос, наклон ══════════ */
 if (!reduced) {
