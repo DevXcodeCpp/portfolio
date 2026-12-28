@@ -95,8 +95,8 @@ body.no-gl .fallback-bg{display:block}
 
 /* ── манифест ── */
 .manifesto{position:relative;z-index:2;padding:14vh clamp(16px,6vw,90px)}
-.manifesto-text{font-size:clamp(1.5rem,4.6vw,3.6rem);font-weight:500;line-height:1.35;
-  letter-spacing:-.01em;max-width:20ch}
+.manifesto-text{font-size:clamp(1.5rem,4.6vw,3.6rem);font-weight:500;line-height:1.45;
+  letter-spacing:-.005em;word-spacing:.14em;max-width:22ch}
 .manifesto-text .w{opacity:.12;transition:opacity .5s}
 .manifesto-text .w.on{opacity:1}
 .manifesto-text .w.accent{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
@@ -128,7 +128,6 @@ body.no-gl .fallback-bg{display:block}
 .panel-cta .panel-num{-webkit-text-stroke:2px var(--paper);color:transparent;background:none}
 .panel-link{position:relative;font-size:1rem;font-weight:700;border-bottom:2px solid var(--paper);
   width:max-content;padding-bottom:4px}
-@media(max-width:640px){.rail-sec{height:500vh}}
 
 /* ── навыки ── */
 .skills{position:relative;z-index:2;padding:16vh clamp(16px,4vw,56px);max-width:1300px;margin:0 auto}
@@ -180,6 +179,28 @@ body.no-gl .fallback-bg{display:block}
 .fact p{font-size:.82rem;font-weight:300;color:var(--ink);opacity:.75;line-height:1.5}
 @media(max-width:900px){
   .about-grid{grid-template-columns:1fr}
+}
+/* каскад фактов */
+.about-facts .fact:nth-child(2){transition-delay:.07s}
+.about-facts .fact:nth-child(3){transition-delay:.14s}
+.about-facts .fact:nth-child(4){transition-delay:.21s}
+
+/* ══════════ мобильные ══════════ */
+@media(max-width:640px){
+  html,body{-webkit-tap-highlight-color:transparent}
+  .hero{padding:96px 16px 32px}
+  .t-line{font-size:clamp(2.4rem,13vw,4.5rem)}
+  .contact-title{font-size:clamp(2.6rem,13.5vw,5rem)}
+  .stamp{width:74px;height:74px;right:0;top:-14%}
+  .hero-foot{gap:14px}
+  .hint{text-align:left}
+  .rail-sec{height:400vh}
+  .rail-head{top:64px}
+  .panel{width:78vw;height:58vh;min-height:360px}
+  .panel-desc{font-size:.82rem}
+  .link-card{min-width:100%}
+  .links3{gap:12px}
+  .footer{justify-content:center;text-align:center}
 }
 @media (min-width:1024px){
   .about{padding:16vh clamp(56px,7vw,130px)}

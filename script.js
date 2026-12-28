@@ -257,3 +257,46 @@ addEventListener('keydown', e => {
     document.body.style.filter = document.body.style.filter ? '' : 'invert(1) hue-rotate(180deg)';
   }
 });
+
+/* ══════════ 10. МИКРО-ИНТЕРАКТИВ: параллакс, скос, наклон ══════════ */
+if (!reduced) {
+  // 10a. заголовок героя дышит за курсором
+  const lines = $$('.t-line');
+  let pmx = 0, pmy = 0;
+  if (!touch) {
+    addEventListener('pointermove', e => {
+      pmx = e.clientX / innerWidth - .5;
+      pmy = e.clientY / innerHeight - .5;
+    }, { passive: true });
+    (function parallax() {
+      lines.forEach((el, i) => {
+        const d = (i + 1) * 7;
+        el.style.translate = `${pmx * d}px ${pmy * d * .6}px`;
+      });
+      requestAnimationFrame(parallax);
+    })();
+  }
+
+  // 10b. скорость скролла гнёт бегущую строку
+  const marq = $('.marquee');
+  let lastY = scrollY, vel = 0, skew = 0;
+  (function bend() {
+    vel = lerp(vel, scrollY - lastY, .12); lastY = scrollY;
+    skew = lerp(skew, clamp(vel * .35, -10, 10), .15);
+    marq.style.transform = `rotate(-1.2deg) scale(1.02) skewX(${skew}deg)`;
+    requestAnimationFrame(bend);
+  })();
+
+  // 10c. 3D-наклон визитки и фактов
+  if (!touch) {
+    $$('.about-card, .fact').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - .5;
+        const y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg)`;
+      });
+      card.addEventListener('pointerleave', () => card.style.transform = '');
+    });
+  }
+}
