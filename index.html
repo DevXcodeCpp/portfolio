@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>unwanted® — портфолио веб-разработчика</title>
+<meta name="description" content="Портфолио unwanted — веб-разработчика. Живой WebGL-холст, ноль шаблонов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;900&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='%23fff' font-family='monospace'>✳</text></svg>">
+</head>
+<body>
+
+<!-- живой холст -->
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="fallback-bg" aria-hidden="true"></div>
+
+<!-- курсор-инвертор -->
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<div class="progress" id="prog" aria-hidden="true"></div>
+
+<!-- подглядывающий блоб у навыков -->
+<div class="peek" id="peek" aria-hidden="true"><span id="peekLabel"></span></div>
+
+<!-- навигация -->
+<nav class="nav">
+  <a href="#top" class="logo" data-hover>UNWANTED<sup>®</sup></a>
+  <div class="nav-right mono">
+    <span id="clock">--:--:--</span>
+    <span class="hide-s">MSK</span>
+  </div>
+</nav>
+
+<!-- ГЕРОЙ -->
+<header class="hero" id="top">
+  <p class="kicker mono" data-reveal>ПЛАТОН ✳ UNWANTED ✳ веб-разработчик ✳ всё с нуля, без шаблонов</p>
+
+  <h1 class="hero-title" id="heroTitle">
+    <span class="t-line t-solid" data-split>ДЕЛАЮ</span>
+    <span class="t-line t-outline" data-split>САЙТЫ</span>
+    <span class="t-line t-stamp">
+      <span data-split>ЖИВЫМИ</span>
+      <em class="stamp mono">UNWANTED<br>✳2026</em>
+    </span>
+  </h1>
+
+  <div class="hero-foot">
+    <p class="hero-sub" data-reveal>Умею: шейдеры, движение,<br>продуктовый фронтенд, бэкенд.</p>
+    <p class="hint mono" data-reveal>двигай курсором — холст живёт.<br>кликни — по воде камнем ↯</p>
+  </div>
+</header>
+
+<!-- бегущая строка -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>БЕЗ ШАБЛОНОВ ✳ ЧИСТЫЙ JS ✳ WEBGL-ШЕЙДЕРЫ ✳ 60 FPS ✳ РУЧНАЯ ВЁРСТКА ✳ ЖИВОЙ КОНТЕНТ ✳ </span><span>БЕЗ ШАБЛОНОВ ✳ ЧИСТЫЙ JS ✳ WEBGL-ШЕЙДЕРЫ ✳ 60 FPS ✳ РУЧНАЯ ВЁРСТКА ✳ ЖИВОЙ КОНТЕНТ ✳ </span>
+  </div>
+</div>
+
+<!-- МАНИФЕСТ — загорающийся по словам -->
+<section class="manifesto">
+  <p class="sec-tag mono" data-reveal>манифест ↓</p>
+  <p class="manifesto-text" id="manifesto">Я не собираю сайты из блоков. Я строю сцены: каждая деталь спорит с гравитацией, анимация думает, а пиксель отвечает за себя лично. Если посетитель не ахнул — это не сайт, это отчёт.</p>
+</section>
+
+<!-- ВИЗИТКА -->
+<section class="about" id="about">
+  <p class="sec-tag mono" data-reveal>визитка ↓</p>
+  <div class="about-grid">
+    <div class="about-card about-main" data-reveal>
+      <h2 class="about-name">ПЛАТОН <span class="about-alias mono">aka UNWANTED</span></h2>
+      <p class="about-bio">
+        Студент из Санкт-Петербурга. Код пришёл в жизнь раньше слов —
+        с тех пор, как помню себя, я собираю миры из строк: сначала в консоли,
+        потом в браузере. Инженерная природа: я одинаково уверен в редакторе
+        кода и у верстака — черчу чертежи, строю трёхмерные модели,
+        прокладываю тонкие дорожки на платах.
+      </p>
+      <p class="about-bio">
+        Родной язык — <b>Python</b> и <b>C++</b>, говорю на web: интерфейсы,
+        шейдеры, движение. От эскиза на миллиметровке до работающего продукта —
+        один человек.
+      </p>
+      <div class="chips">
+        <span class="chip" style="--c:#ff4d00">PYTHON</span>
+        <span class="chip" style="--c:#0033ff">C++</span>
+        <span class="chip" style="--c:#101010">JAVASCRIPT</span>
+        <span class="chip" style="--c:#0033ff">TYPESCRIPT</span>
+        <span class="chip" style="--c:#ff2fb3">REACT</span>
+        <span class="chip" style="--c:#101010">THREE.JS</span>
+        <span class="chip" style="--c:#00c853">GLSL</span>
+        <span class="chip" style="--c:#ff4d00">NODE.JS</span>
+        <span class="chip" style="--c:#0033ff">POSTGRES</span>
+      </div>
+    </div>
+    <div class="about-facts">
+      <div class="fact" data-reveal style="--c:#ff4d00"><span class="fact-ico">📍</span><div><b>Санкт-Петербург</b><p>город мостов, белых ночей и мои координаты</p></div></div>
+      <div class="fact" data-reveal style="--c:#0033ff"><span class="fact-ico">🔧</span><div><b>С паяльником и кодом</b><p>с детства: одна плавка — другой коммит</p></div></div>
+      <div class="fact" data-reveal style="--c:#00c853"><span class="fact-ico">📐</span><div><b>Чертежи и 3D</b><p>от миллиметровки до виртуальной сборки</p></div></div>
+      <div class="fact" data-reveal style="--c:#ff2fb3"><span class="fact-ico">🎓</span><div><b>Учусь и строю</b><p>универ — в голове, проекты — в проде</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ГОРИЗОНТАЛЬНЫЙ РЕЛЬС проектов -->
+<section class="rail-sec" id="works">
+  <div class="rail-sticky">
+    <div class="rail-head">
+      <span class="sec-tag mono">избранное — листай вниз, едь вбок →</span>
+    </div>
+    <div class="rail" id="rail">
+      <!-- Слоты под будущие работы: замени содержимое, когда появится проект -->
+      <article class="panel panel-slot" data-hover style="--c:#ff4d00">
+        <span class="panel-num">01</span>
+        <h2 class="panel-title">СЛОТ<br>ПОД РАБОТУ</h2>
+        <p class="panel-desc">Этот экран готов — сюда войдёт первый пример.</p>
+        <span class="panel-tags mono">СКОРО ✳ UNWANTED</span>
+        <span class="panel-plus" aria-hidden="true">+</span>
+      </article>
+      <article class="panel panel-slot" data-hover style="--c:#0033ff">
+        <span class="panel-num">02</span>
+        <h2 class="panel-title">СЛОТ<br>ПОД РАБОТУ</h2>
+        <p class="panel-desc">Здесь может быть твой следующий проект. Или мой.</p>
+        <span class="panel-tags mono">СКОРО ✳ UNWANTED</span>
+        <span class="panel-plus" aria-hidden="true">+</span>
+      </article>
+      <article class="panel panel-slot" data-hover style="--c:#00c853">
+        <span class="panel-num">03</span>
+        <h2 class="panel-title">СЛОТ<br>ПОД РАБОТУ</h2>
+        <p class="panel-desc">Пусто — не значит скучно. Скоро будет что показать.</p>
+        <span class="panel-tags mono">СКОРО ✳ UNWANTED</span>
+        <span class="panel-plus" aria-hidden="true">+</span>
+      </article>
+      <article class="panel panel-slot" data-hover style="--c:#ff2fb3">
+        <span class="panel-num">04</span>
+        <h2 class="panel-title">СЛОТ<br>ПОД РАБОТУ</h2>
+        <p class="panel-desc">Четыре свободных места. Выбирай, чем удивить первым.</p>
+        <span class="panel-tags mono">СКОРО ✳ UNWANTED</span>
+        <span class="panel-plus" aria-hidden="true">+</span>
+      </article>
+      <article class="panel panel-cta" data-hover>
+        <span class="panel-num">05</span>
+        <h2 class="panel-title">ХОЧЕШЬ<br>ТАКОЕ ЖЕ?</h2>
+        <p class="panel-desc">Пиши — сделаем вместе.</p>
+        <a class="panel-link mono" href="https://t.me/kayangel" target="_blank" rel="noopener">→ t.me/kayangel</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- НАВЫКИ -->
+<section class="skills" id="skills">
+  <p class="sec-tag mono" data-reveal>ремесло ↓</p>
+  <ul class="skill-list" id="skillList">
+    <li class="skill" data-hover data-peek="front" data-label="FRONTEND" style="--c:#ff4d00"><span class="skill-idx mono">01</span><span class="skill-name">ФРОНТЕНД</span><span class="skill-note mono">React · Next · TS · Svelte</span></li>
+    <li class="skill" data-hover data-peek="webgl" data-label="WEBGL" style="--c:#0033ff"><span class="skill-idx mono">02</span><span class="skill-name">ШЕЙДЕРЫ</span><span class="skill-note mono">GLSL · Three.js · R3F</span></li>
+    <li class="skill" data-hover data-peek="motion" data-label="MOTION" style="--c:#ff2fb3"><span class="skill-idx mono">03</span><span class="skill-name">ДВИЖЕНИЕ</span><span class="skill-note mono">GSAP · Framer · springs</span></li>
+    <li class="skill" data-hover data-peek="back" data-label="BACKEND" style="--c:#00c853"><span class="skill-idx mono">04</span><span class="skill-name">БЭКЕНД</span><span class="skill-note mono">Node · Go · Postgres</span></li>
+    <li class="skill" data-hover data-peek="design" data-label="DESIGN" style="--c:#111111"><span class="skill-idx mono">05</span><span class="skill-name">ДИЗАЙН</span><span class="skill-note mono">Figma · типографика · сетки</span></li>
+  </ul>
+</section>
+
+<!-- КОНТАКТ -->
+<section class="contact" id="contact">
+  <p class="sec-tag mono" data-reveal>финал ↓</p>
+  <h2 class="contact-title" data-split>НАПИШИ</h2>
+  <div class="links3" data-reveal>
+    <a class="link-card" href="https://t.me/kayangel" target="_blank" rel="noopener" data-hover style="--c:#0033ff">
+      <span class="link-net mono">TELEGRAM</span>
+      <span class="link-handle">@kayangel</span>
+      <span class="link-arrow">↗</span>
+    </a>
+    <a class="link-card" href="https://github.com/DevXcodeCpp" target="_blank" rel="noopener" data-hover style="--c:#101010">
+      <span class="link-net mono">GITHUB</span>
+      <span class="link-handle">DevXcodeCpp</span>
+      <span class="link-arrow">↗</span>
+    </a>
+    <a class="link-card" href="https://vk.com/un_wantedd" target="_blank" rel="noopener" data-hover style="--c:#ff4d00">
+      <span class="link-net mono">ВКОНТАКТЕ</span>
+      <span class="link-handle">@un_wantedd</span>
+      <span class="link-arrow">↗</span>
+    </a>
+  </div>
+</section>
+
+<footer class="footer">
+  <span class="mono">© 2026 UNWANTED® — сделано вручную, без единого шаблона · пасхалка: клавиша G</span>
+  <button class="to-top mono" id="toTop" data-hover>НАВЕРХ ↑</button>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
