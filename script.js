@@ -18,7 +18,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
   const VS = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
   const FS = `
 precision highp float;
-uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform vec3 uRip[5];
+uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform vec3 uRip[5];uniform float uDay;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
@@ -35,12 +35,16 @@ void main(){
   vec2 q=vec2(fbm(p+t),fbm(p-t+5.2));
   vec2 r=vec2(fbm(p+q*1.8+vec2(1.7,9.2)+t*.6),fbm(p+q*1.8+vec2(8.3,2.8)-t*.4));
   float f=fbm(p+r*1.6);
-  // палитра: кремовый + 4 пигмента
-  vec3 col=vec3(.949,.937,.902);
-  col=mix(col,vec3(1.,.30,.0),smoothstep(.42,.85,f)*.75);
-  col=mix(col,vec3(.13,.2,1.),smoothstep(.5,.95,fbm(p*1.3+q+t*.5))*.6);
-  col=mix(col,vec3(1.,.18,.7),smoothstep(.55,.95,fbm(p*1.7-r+t*.3))*.45);
-  col=mix(col,vec3(0.,.78,.55),smoothstep(.6,1.,fbm(p*2.1+q*2.-t*.2))*.3);
+  // палитра: ночь (тёмная) <-> день (кремовая)
+  vec3 col=mix(vec3(.949,.937,.902),vec3(.055,.055,.08),uDay);
+  vec3 c1=mix(vec3(1.,.30,.0),vec3(0.,.70,1.),uDay);
+  vec3 c2=mix(vec3(.13,.2,1.),vec3(1.,.80,0.),uDay);
+  vec3 c3=mix(vec3(1.,.18,.7),vec3(1.,.22,.69),uDay);
+  vec3 c4=mix(vec3(0.,.78,.55),vec3(0.,.82,.30),uDay);
+  col=mix(col,c1,smoothstep(.42,.85,f)*.75);
+  col=mix(col,c2,smoothstep(.5,.95,fbm(p*1.3+q+t*.5))*.6);
+  col=mix(col,c3,smoothstep(.55,.95,fbm(p*1.7-r+t*.3))*.45);
+  col=mix(col,c4,smoothstep(.6,1.,fbm(p*2.1+q*2.-t*.2))*.3);
   // волны от клика
   for(int i=0;i<5;i++){
     vec3 rp=uRip[i];
@@ -86,8 +90,12 @@ void main(){
     res: gl.getUniformLocation(prog, 'uRes'),
     time: gl.getUniformLocation(prog, 'uTime'),
     mouse: gl.getUniformLocation(prog, 'uMouse'),
-    rip: gl.getUniformLocation(prog, 'uRip[0]')
+    rip: gl.getUniformLocation(prog, 'uRip[0]'),
+    day: gl.getUniformLocation(prog, 'uDay')
   };
+  // ночь по умолчанию; G-пасхалка плавно переключает в день
+  let dayTarget = 0, dayCur = 0;
+  addEventListener('theme', e => { dayTarget = e.detail.day ? 1 : 0; });
 
   const DPR = Math.min(devicePixelRatio || 1, 1.75);
   const resize = () => {
@@ -125,6 +133,8 @@ void main(){
     gl.uniform1f(U.time, now());
     gl.uniform2f(U.mouse, smx, smy);
     gl.uniform3fv(U.rip, rips);
+    dayCur = lerp(dayCur, dayTarget, reduced ? 1 : .05);
+    gl.uniform1f(U.day, dayCur);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!reduced) requestAnimationFrame(draw);
   })();
@@ -228,7 +238,8 @@ $$('[data-reveal]').forEach(el => io.observe(el));
   })();
   $$('.skill').forEach(li => {
     li.addEventListener('mouseenter', () => {
-      peek.style.background = `radial-gradient(circle at 35% 30%, ${li.style.cssText.match(/--c:([^;]+)/)?.[1] || '#f00'}cc, ${li.style.cssText.match(/--c:([^;]+)/)?.[1] || '#f00'}44)`;
+      const c = getComputedStyle(li).getPropertyValue('--c').trim() || '#f00';
+      peek.style.background = `radial-gradient(circle at 35% 30%, ${c}cc, ${c}44)`;
       label.textContent = li.dataset.label;
       peek.classList.add('show'); on = true;
     });
@@ -251,10 +262,13 @@ $$('[data-reveal]').forEach(el => io.observe(el));
   $('#toTop').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
 })();
 
-/* ══════════ 9. ПАСХАЛКА: клавиша G = инверсия мира ══════════ */
+/* ══════════ 9. ПАСХАЛКА: клавиша G = день/ночь ══════════ */
 addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {
-    document.body.style.filter = document.body.style.filter ? '' : 'invert(1) hue-rotate(180deg)';
+    const day = document.body.classList.toggle('day');
+    // шейдер переключается сам: 0 — ночь, 1 — день
+    const evt = new CustomEvent('theme', { detail: { day } });
+    dispatchEvent(evt);
   }
 });
 
