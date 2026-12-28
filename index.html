@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@100..900&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23d8f24b'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='%2314141a' font-family='monospace'>✳</text></svg>">
 </head>
 <body>
@@ -115,6 +115,14 @@
         <h3 class="slide-title">НАЧАЛО</h3>
         <p class="slide-text">Первая память — не картинка, а мигающий курсор. Консоль, «hello world» и ощущение, что мир — это набор правил, которые можно переписать.</p>
         <p class="type-line mono" id="typeLine">&nbsp;</p>
+        <div class="slide-art art-term" aria-hidden="true">
+          <div class="term">
+            <span class="term-bar"><i></i><i></i><i></i></span>
+            <p class="mono">&gt; hello_world</p>
+            <p class="mono">&gt; sudo make_life</p>
+            <p class="mono">&gt; <span class="cur">█</span></p>
+          </div>
+        </div>
       </article>
 
       <article class="slide" data-slide="1" style="--c:var(--a2)">
@@ -138,6 +146,18 @@
           <span class="led" id="mcuLed"></span>
         </div>
         <p class="mcu-fact mono" id="mcuFact">— диод спит —</p>
+        <svg class="slide-art chip-art" viewBox="0 0 240 240" aria-hidden="true">
+          <g stroke="#14141a" stroke-width="6" stroke-linecap="round">
+            <line x1="12" y1="84" x2="52" y2="84"/><line x1="12" y1="120" x2="52" y2="120"/><line x1="12" y1="156" x2="52" y2="156"/>
+            <line x1="188" y1="84" x2="228" y2="84"/><line x1="188" y1="120" x2="228" y2="120"/><line x1="188" y1="156" x2="228" y2="156"/>
+            <line x1="84" y1="12" x2="84" y2="52"/><line x1="120" y1="12" x2="120" y2="52"/><line x1="156" y1="12" x2="156" y2="52"/>
+            <line x1="84" y1="188" x2="84" y2="228"/><line x1="120" y1="188" x2="120" y2="228"/><line x1="156" y1="188" x2="156" y2="228"/>
+          </g>
+          <rect x="50" y="50" width="140" height="140" rx="26" fill="#d8f24b" stroke="#14141a" stroke-width="6"/>
+          <circle cx="76" cy="76" r="8" fill="#14141a"/>
+          <text x="120" y="122" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="30" fill="#14141a">MCU</text>
+          <text x="120" y="152" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-weight="700" font-size="15" fill="#14141a">UNWANTED®</text>
+        </svg>
       </article>
 
       <article class="slide" data-slide="3" style="--c:var(--a4)">
@@ -150,6 +170,11 @@
           <button class="ctab" data-lang="web" data-hover>WEB</button>
         </div>
         <pre class="code-demo mono" id="codeDemo"></pre>
+        <div class="slide-art art-langs" aria-hidden="true">
+          <span class="lang-badge">python.py</span>
+          <span class="lang-badge">&lt;/cpp&gt;</span>
+          <span class="lang-badge">{ web }</span>
+        </div>
       </article>
 
       <article class="slide slide-end" data-slide="4" style="--c:var(--a5)">
@@ -157,6 +182,7 @@
         <h3 class="slide-title">И ДАЛЬШЕ</h3>
         <p class="slide-text">Учусь. Строю. Не останавливаюсь. Следующая глава — твоим проектом?</p>
         <a class="slide-cta mono" href="https://t.me/kayangel" target="_blank" rel="noopener" id="slideCta" data-hover>→ t.me/kayangel</a>
+        <span class="slide-art art-star" aria-hidden="true">✳</span>
       </article>
 
     </div>
@@ -253,6 +279,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=8"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>
