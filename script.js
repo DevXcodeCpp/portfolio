@@ -36,19 +36,20 @@ void main(){
   vec2 r=vec2(fbm(p+q*1.8+vec2(1.7,9.2)+t*.6),fbm(p+q*1.8+vec2(8.3,2.8)-t*.4));
   float f=fbm(p+r*1.6);
   // палитра: ночь <-> день, и оттенок базы плывёт вдоль скролла
-  vec3 nA=vec3(.055,.055,.08), nB=vec3(.10,.05,.11), nC=vec3(.03,.09,.09);
-  vec3 dA=vec3(.949,.937,.902), dB=vec3(.93,.90,.96), dC=vec3(.88,.94,.92);
+  vec3 nA=vec3(.07,.07,.11), nB=vec3(.10,.08,.15), nC=vec3(.06,.08,.12);
+  vec3 dA=vec3(.915,.925,.965), dB=vec3(.895,.905,.96), dC=vec3(.92,.93,.965);
   vec3 baseN=mix(mix(nA,nB,smoothstep(.2,.55,uScroll)),nC,smoothstep(.6,.9,uScroll));
   vec3 baseD=mix(mix(dA,dB,smoothstep(.2,.55,uScroll)),dC,smoothstep(.6,.9,uScroll));
   vec3 col=mix(baseD,baseN,uDay);
-  vec3 c1=mix(vec3(1.,.30,.0),vec3(0.,.70,1.),uDay);
-  vec3 c2=mix(vec3(.13,.2,1.),vec3(1.,.80,0.),uDay);
-  vec3 c3=mix(vec3(1.,.18,.7),vec3(1.,.22,.69),uDay);
-  vec3 c4=mix(vec3(0.,.78,.55),vec3(0.,.82,.30),uDay);
-  col=mix(col,c1,smoothstep(.42,.85,f)*.75);
-  col=mix(col,c2,smoothstep(.5,.95,fbm(p*1.3+q+t*.5))*.6);
-  col=mix(col,c3,smoothstep(.55,.95,fbm(p*1.7-r+t*.3))*.45);
-  col=mix(col,c4,smoothstep(.6,1.,fbm(p*2.1+q*2.-t*.2))*.3);
+  vec3 lime=vec3(.847,.949,.294), purp=vec3(.639,.631,.976), deep=vec3(.42,.41,.83);
+  vec3 c1=mix(lime,deep,uDay);
+  vec3 c2=mix(purp,lime,uDay);
+  vec3 c3=mix(vec3(.788,.784,.984),vec3(.545,.541,.945),uDay);
+  vec3 c4=mix(vec3(.72,.71,.96),vec3(.35,.62,.52),uDay);
+  col=mix(col,c1,smoothstep(.42,.85,f)*.30);
+  col=mix(col,c2,smoothstep(.5,.95,fbm(p*1.3+q+t*.5))*.24);
+  col=mix(col,c3,smoothstep(.55,.95,fbm(p*1.7-r+t*.3))*.20);
+  col=mix(col,c4,smoothstep(.6,1.,fbm(p*2.1+q*2.-t*.2))*.15);
   // волны от клика
   for(int i=0;i<5;i++){
     vec3 rp=uRip[i];
@@ -61,8 +62,8 @@ void main(){
     }
   }
   // лёгкая виньетка + зерно
-  col*=1.-.18*dot(uv-.5,uv-.5);
-  col+=(hash(uv*uRes+uTime)-.5)*.035;
+  col*=1.-.12*dot(uv-.5,uv-.5);
+  col+=(hash(uv*uRes+uTime)-.5)*.025;
   gl_FragColor=vec4(col,1.);
 }`;
 
@@ -100,7 +101,12 @@ void main(){
   };
   // день по умолчанию; G-пасхалка плавно переключает в ночь (uDay: 1 — ночь)
   let dayTarget = 0, dayCur = 0;
-  addEventListener('theme', e => { dayTarget = e.detail.night ? 1 : 0; });
+  let drawFrame = null;
+  addEventListener('theme', e => {
+    dayTarget = e.detail.night ? 1 : 0;
+    // при reduce-motion анимационного цикла нет — перерисовываем один кадр
+    if (reduced && drawFrame) { dayCur = dayTarget; drawFrame(); }
+  });
 
   const DPR = Math.min(devicePixelRatio || 1, 1.75);
   const resize = () => {
@@ -128,7 +134,7 @@ void main(){
     ripI = (ripI + 1) % 5;
   });
 
-  (function draw() {
+  drawFrame = () => {
     // если курсор замер — краска гуляет сама по фигуре Лиссажу
     if (performance.now() - lastMove > 2500) {
       const t = now() * .35;
@@ -143,8 +149,9 @@ void main(){
     const h = document.documentElement.scrollHeight - innerHeight;
     gl.uniform1f(U.scroll, h > 0 ? clamp(scrollY / h, 0, 1) : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (!reduced) requestAnimationFrame(draw);
-  })();
+  };
+  if (reduced) drawFrame();
+  else (function loop() { drawFrame(); requestAnimationFrame(loop); })();
 })();
 
 /* ══════════ 2. РАЗБИВКА НА БУКВЫ (глитч-прыжки) ══════════ */
@@ -214,9 +221,13 @@ $$('[data-reveal]').forEach(el => io.observe(el));
     sec, rail: $('.rail', sec), maxX: 0
   }));
   const measure = () => rails.forEach(o => {
-    o.maxX = o.rail.scrollWidth - innerWidth + parseFloat(getComputedStyle(o.rail).paddingLeft) * 2;
+    o.maxX = Math.max(0, o.rail.scrollWidth - innerWidth);
   });
-  measure(); addEventListener('resize', measure);
+  measure();
+  addEventListener('resize', measure);
+  // шрифты меняют ширину панелей — перемеряем после загрузки
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  addEventListener('load', measure);
   let ticking = false;
   const update = () => {
     ticking = false;
@@ -261,7 +272,7 @@ $$('[data-reveal]').forEach(el => io.observe(el));
   const prog = $('#prog'), clock = $('#clock');
   addEventListener('scroll', () => {
     const h = document.documentElement.scrollHeight - innerHeight;
-    prog.style.width = (scrollY / h * 100) + '%';
+    prog.style.width = (h > 0 ? scrollY / h * 100 : 0) + '%';
   }, { passive: true });
   const tick = () => {
     clock.textContent = new Date().toLocaleTimeString('ru-RU', { hour12: false });
@@ -323,7 +334,10 @@ addEventListener('keydown', e => {
   const slide0 = $('[data-slide="0"]');
   if (slide0) {
     new IntersectionObserver((es, obs) => {
-      if (es[0].isIntersecting && !typingOn) { typingOn = true; typeTick(); obs.disconnect(); }
+      // стартуем только когда слайд реально активен, а не просто в кадре
+      if (es[0].isIntersecting && slide0.classList.contains('active') && !typingOn) {
+        typingOn = true; typeTick(); obs.disconnect();
+      }
     }, { threshold: .4 }).observe(slide0);
   }
 
@@ -385,7 +399,9 @@ addEventListener('keydown', e => {
   const slide3 = $('[data-slide="3"]');
   if (slide3) {
     new IntersectionObserver((es, obs) => {
-      if (es[0].isIntersecting) { typeCode(snippets.py); obs.disconnect(); }
+      if (es[0].isIntersecting && slide3.classList.contains('active')) {
+        typeCode(snippets.py); obs.disconnect();
+      }
     }, { threshold: .4 }).observe(slide3);
   }
 
