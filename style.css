@@ -2,18 +2,6 @@
    ВНЕ СЕТКИ® — брутализм поверх живого холста
    ═══════════════════════════════════════════════ */
 :root{
-  --paper:#0e0e13;
-  --ink:#f1efe7;
-  --a1:#00b2ff;
-  --a2:#ffcc00;
-  --a3:#ff37ac;
-  --a4:#00d04c;
-  --a5:#f1efe7;
-  --font-d:'Tektur',system-ui,sans-serif;
-  --font-m:'JetBrains Mono',monospace;
-  --bd:2px solid var(--ink);
-}
-body.day{
   --paper:#f2efe6;
   --ink:#101010;
   --a1:#ff4d00;
@@ -21,6 +9,18 @@ body.day{
   --a3:#00c853;
   --a4:#ff2fb3;
   --a5:#101010;
+  --font-d:'Tektur',system-ui,sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+  --bd:2px solid var(--ink);
+}
+body.night{
+  --paper:#0e0e13;
+  --ink:#f1efe7;
+  --a1:#00b2ff;
+  --a2:#ffcc00;
+  --a3:#ff37ac;
+  --a4:#00d04c;
+  --a5:#f1efe7;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -38,9 +38,9 @@ a{color:inherit;text-decoration:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 .fallback-bg{display:none;position:fixed;inset:0;z-index:0;
   background:
-   radial-gradient(40% 50% at 20% 30%,#00b2ff66,transparent 70%),
-   radial-gradient(45% 55% at 80% 20%,#ffcc0066,transparent 70%),
-   radial-gradient(50% 60% at 60% 80%,#ff37ac66,transparent 70%),
+   radial-gradient(40% 50% at 20% 30%,#ff4d0066,transparent 70%),
+   radial-gradient(45% 55% at 80% 20%,#0033ff66,transparent 70%),
+   radial-gradient(50% 60% at 60% 80%,#ff2fb366,transparent 70%),
    var(--paper);
   background-size:200% 200%;animation:fallback 14s ease-in-out infinite alternate}
 @keyframes fallback{to{background-position:100% 100%}}
@@ -80,15 +80,15 @@ body.no-gl .fallback-bg{display:block}
 .t-line{display:block;font-weight:900;letter-spacing:-.02em;
   font-size:clamp(3rem,14.5vw,13rem)}
 .t-line .ch{display:inline-block;transition:transform .35s cubic-bezier(.2,1.8,.4,1)}
-.t-solid{mix-blend-mode:screen}
-.t-outline{color:transparent;-webkit-text-stroke:clamp(2px,.5vw,5px) var(--ink);mix-blend-mode:screen}
-body.day .t-solid,body.day .t-outline,body.day .t-stamp,body.day .contact-title{mix-blend-mode:multiply}
+.t-solid{mix-blend-mode:multiply}
+.t-outline{color:transparent;-webkit-text-stroke:clamp(2px,.5vw,5px) var(--ink);mix-blend-mode:multiply}
+body.night .t-solid,body.night .t-outline,body.night .t-stamp,body.night .contact-title{mix-blend-mode:screen}
 .t-line:hover .ch{animation:jump .5s cubic-bezier(.2,1.8,.4,1) both}
 .t-line:hover .ch:nth-child(2n){animation-delay:.04s}
 .t-line:hover .ch:nth-child(3n){animation-delay:.08s}
 .t-line:hover .ch:nth-child(5n){animation-delay:.12s}
 @keyframes jump{40%{transform:translateY(-.12em) rotate(-4deg)}}
-.t-stamp{position:relative;mix-blend-mode:screen;width:max-content;max-width:100%}
+.t-stamp{position:relative;mix-blend-mode:multiply;width:max-content;max-width:100%}
 .stamp{position:absolute;right:-2vw;top:-8%;width:clamp(86px,10vw,150px);height:clamp(86px,10vw,150px);
   display:grid;place-items:center;text-align:center;font-size:clamp(.42rem,.75vw,.62rem);line-height:1.4;
   border:var(--bd);border-radius:50%;background:var(--paper);
@@ -221,20 +221,24 @@ body.day .t-solid,body.day .t-outline,body.day .t-stamp,body.day .contact-title{
   .about{padding:16vh clamp(56px,7vw,130px)}
 }
 
-/* ── история: слайды ── */
-.story-sec{position:relative;z-index:2;height:420vh}
-.story-sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.slide{position:relative;flex-shrink:0;width:min(70vw,540px);height:64vh;min-height:420px;
-  border:var(--bd);border-radius:24px;background:var(--paper);padding:clamp(22px,3vw,36px);
+/* ── история: вертикальная колода, слайды сменяют друг друга ── */
+.story-sec{position:relative;z-index:2;height:520vh}
+.story-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+.story-head{position:absolute;top:76px;left:clamp(16px,4vw,56px);z-index:6}
+.deck{position:relative;height:100%;display:grid;place-items:center;padding:0 16px}
+.slide{position:absolute;width:min(88vw,760px);height:min(70vh,560px);min-height:400px;
+  border:var(--bd);border-radius:24px;background:var(--paper);padding:clamp(22px,3vw,40px);
   display:flex;flex-direction:column;gap:16px;overflow:hidden;
-  transition:transform .35s cubic-bezier(.2,1.4,.4,1),box-shadow .35s}
+  opacity:0;transform:translateY(70%) scale(.94);pointer-events:none;
+  transition:transform .75s cubic-bezier(.2,.9,.25,1),opacity .55s}
+.slide.active{opacity:1;transform:none;pointer-events:auto;z-index:3}
+.slide.prev{transform:translateY(-70%) scale(.94);z-index:2}
 .slide::before{content:'';position:absolute;inset:0;background:var(--c);opacity:.1;transition:opacity .35s}
-.slide:hover{transform:translateY(-8px);box-shadow:10px 12px 0 var(--c)}
-.slide:hover::before{opacity:.18}
+.slide.active:hover::before{opacity:.18}
 .slide-num{position:relative;font-weight:900;font-size:clamp(2.6rem,5vw,4.4rem);line-height:1;
   color:transparent;-webkit-text-stroke:2px var(--ink)}
 .slide-title{position:relative;font-size:clamp(1.6rem,3.6vw,2.6rem);font-weight:900;text-transform:uppercase}
-.slide-text{position:relative;font-size:.92rem;font-weight:300;line-height:1.6;max-width:38ch}
+.slide-text{position:relative;font-size:.95rem;font-weight:300;line-height:1.6;max-width:44ch}
 .type-line{position:relative;margin-top:auto;font-weight:700;color:var(--c);filter:brightness(1.1);
   border:var(--bd);border-radius:12px;padding:12px 16px;background:var(--paper);min-height:46px}
 body.day .type-line{filter:none}
@@ -273,14 +277,18 @@ body.day .type-line{filter:none}
 .slide-end{background:var(--ink);color:var(--paper)}
 .slide-end::before{display:none}
 .slide-end .slide-num{-webkit-text-stroke:2px var(--paper)}
-.slide-end:hover{box-shadow:10px 12px 0 var(--c)}
 .slide-cta{position:relative;margin-top:auto;width:max-content;font-weight:700;font-size:1rem;
   border:2px solid var(--paper);border-radius:100px;padding:14px 28px;
   transition:background .3s,color .3s;will-change:transform}
 .slide-cta:hover{background:var(--paper);color:var(--ink)}
+/* точки-индикаторы колоды */
+.deck-dots{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:10px}
+.deck-dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);opacity:.35;transition:opacity .3s,background .3s}
+.deck-dots i.on{opacity:1;background:var(--ink)}
 @media(max-width:640px){
-  .story-sec{height:460vh}
-  .slide{width:80vw;height:60vh;min-height:380px}
+  .story-sec{height:480vh}
+  .slide{width:92vw;height:66vh;min-height:380px}
+  .story-head{top:64px}
 }
 
 /* ── пустые слоты под работы ── */
@@ -294,7 +302,7 @@ body.day .type-line{filter:none}
 /* ── контакты ── */
 .contact{position:relative;z-index:2;padding:16vh clamp(16px,4vw,56px);text-align:center}
 .contact-title{font-size:clamp(3.4rem,15vw,14rem);font-weight:900;letter-spacing:-.03em;
-  text-transform:uppercase;line-height:.9;mix-blend-mode:screen}
+  text-transform:uppercase;line-height:.9;mix-blend-mode:multiply}
 .contact-title .ch{display:inline-block;transition:transform .3s cubic-bezier(.2,1.8,.4,1)}
 .contact-title:hover .ch{transform:translateY(-.06em)}
 .links3{display:flex;gap:clamp(14px,2.5vw,28px);justify-content:center;flex-wrap:wrap;margin-top:6vh}

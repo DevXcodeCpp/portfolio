@@ -8,7 +8,7 @@
 <meta name="keywords" content="веб-разработчик, портфолио, frontend, WebGL, GLSL, Python, C++, Санкт-Петербург, unwanted">
 <meta name="author" content="Платон (UNWANTED)">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0e0e13">
+<meta name="theme-color" content="#f2efe6">
 <link rel="canonical" href="https://devxcodecpp.github.io/portfolio/">
 <!-- Open Graph -->
 <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@100..900&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23000'/><text x='50' y='72' font-size='60' text-anchor='middle' fill='%23fff' font-family='monospace'>✳</text></svg>">
 </head>
 <body>
@@ -122,11 +122,11 @@
   </div>
 </section>
 
-<!-- ИСТОРИЯ — горизонтальные слайды -->
+<!-- ИСТОРИЯ — вертикальная колода: слайды сменяют друг друга -->
 <section class="story-sec" id="story">
   <div class="story-sticky">
-    <div class="rail-head"><span class="sec-tag mono">история — листай вниз, едь вбок →</span></div>
-    <div class="rail" id="storyRail">
+    <div class="story-head"><span class="sec-tag mono">история — слайды сменяются при скролле ↓</span></div>
+    <div class="deck" id="deck">
 
       <article class="slide" data-slide="0" style="--c:var(--a1)">
         <span class="slide-num">01</span>
@@ -150,7 +150,7 @@
         <h3 class="slide-title">ЖЕЛЕЗО</h3>
         <p class="slide-text">Микроконтроллеры — мои домашние животные. Нажми на чип — он проснётся.</p>
         <div class="mcu-board" id="mcuBoard">
-          <button class="mcu" data-fact="ESP32: Wi-Fi и Bluetooth из коробки, loves Python." data-hover>ESP32</button>
+          <button class="mcu" data-fact="ESP32: Wi-Fi и Bluetooth из коробки, любит Python." data-hover>ESP32</button>
           <button class="mcu" data-fact="AVR: аскет среди нас. 8 бит, зато знает каждый свой такт." data-hover>AVR</button>
           <button class="mcu" data-fact="STM32: ARM-монстр. Для тех, кто уже вырос из AVR." data-hover>STM32</button>
           <span class="led" id="mcuLed"></span>
@@ -178,6 +178,7 @@
       </article>
 
     </div>
+    <div class="deck-dots" id="deckDots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
   </div>
 </section>
 
@@ -267,6 +268,6 @@
   <button class="to-top mono" id="toTop" data-hover>НАВЕРХ ↑</button>
 </footer>
 
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 </body>
 </html>

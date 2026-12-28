@@ -98,9 +98,9 @@ void main(){
     day: gl.getUniformLocation(prog, 'uDay'),
     scroll: gl.getUniformLocation(prog, 'uScroll')
   };
-  // ночь по умолчанию; G-пасхалка плавно переключает в день (uDay: 1 — ночь)
-  let dayTarget = 1, dayCur = 1;
-  addEventListener('theme', e => { dayTarget = e.detail.day ? 0 : 1; });
+  // день по умолчанию; G-пасхалка плавно переключает в ночь (uDay: 1 — ночь)
+  let dayTarget = 0, dayCur = 0;
+  addEventListener('theme', e => { dayTarget = e.detail.night ? 1 : 0; });
 
   const DPR = Math.min(devicePixelRatio || 1, 1.75);
   const resize = () => {
@@ -274,15 +274,37 @@ $$('[data-reveal]').forEach(el => io.observe(el));
 /* ══════════ 9. ПАСХАЛКА: клавиша G = день/ночь ══════════ */
 addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) {
-    const day = document.body.classList.toggle('day');
-    // шейдер переключается сам: 0 — ночь, 1 — день
-    const evt = new CustomEvent('theme', { detail: { day } });
-    dispatchEvent(evt);
+    const night = document.body.classList.toggle('night');
+    dispatchEvent(new CustomEvent('theme', { detail: { night } }));
   }
 });
 
 /* ══════════ 11. ИНТЕРАКТИВ СЛАЙДОВ ИСТОРИИ ══════════ */
 (() => {
+  /* 11.0 колода: слайды сменяют друг друга при скролле */
+  const sec = $('.story-sec');
+  const slides = sec ? $$('.slide', sec) : [];
+  const dots = $$('#deckDots i');
+  let cur = -1;
+  const deckUpdate = () => {
+    if (!sec) return;
+    const r = sec.getBoundingClientRect();
+    if (r.top > innerHeight || r.bottom < 0) return;
+    const total = sec.offsetHeight - innerHeight;
+    const p = clamp(-r.top / total, 0, .9999);
+    const idx = Math.min(slides.length - 1, Math.floor(p * slides.length));
+    if (idx === cur) return;
+    cur = idx;
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === idx);
+      s.classList.toggle('prev', i < idx);
+    });
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  };
+  addEventListener('scroll', deckUpdate, { passive: true });
+  addEventListener('resize', deckUpdate);
+  deckUpdate();
+
   /* 11a. автотипер в слайде «Начало» */
   const typeEl = $('#typeLine');
   const phrases = ['> hello, world', '> gpio.toggle(LED)', '> #include <мечты.h>', '> while(alive){ learn(); }'];
