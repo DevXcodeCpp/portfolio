@@ -4,7 +4,7 @@
 :root{
   --paper:#f2efe6;
   --ink:#101010;
-  --font-d:'Unbounded',system-ui,sans-serif;
+  --font-d:'Tektur',system-ui,sans-serif;
   --font-m:'JetBrains Mono',monospace;
   --bd:2px solid var(--ink);
 }
@@ -62,7 +62,7 @@ body.no-gl .fallback-bg{display:block}
   justify-content:center;padding:120px clamp(16px,4vw,56px) 40px;pointer-events:none}
 .hero a,.hero [data-hover]{pointer-events:auto}
 .kicker{margin-bottom:4vh;font-weight:700}
-.hero-title{line-height:.92;text-transform:uppercase;user-select:none}
+.hero-title{line-height:.92;text-transform:uppercase;user-select:none;letter-spacing:-.02em}
 .t-line{display:block;font-weight:900;letter-spacing:-.02em;
   font-size:clamp(3rem,14.5vw,13rem)}
 .t-line .ch{display:inline-block;transition:transform .35s cubic-bezier(.2,1.8,.4,1)}
