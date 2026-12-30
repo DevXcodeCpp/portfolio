@@ -407,7 +407,7 @@ body.night .logo sup{color:var(--a2)}
 .footer-logo sup{font-size:.28em;color:var(--lime)}
 .footer-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .footer .mono{color:rgba(246,246,255,.85)}
-.to-top{background:var(--lime);color:var(--ink);border:var(--bd);padding:12px 24px;
+.to-top{background:var(--lime);color:#000;border:var(--bd);padding:12px 24px;
   border-radius:var(--r-pill);font-weight:700;box-shadow:var(--sh-sm);
   transition:transform .25s,box-shadow .25s}
 .to-top:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
